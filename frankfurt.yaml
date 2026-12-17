@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: shadowgate-pl-eu
+    region: frankfurt
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
