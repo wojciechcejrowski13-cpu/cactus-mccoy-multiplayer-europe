@@ -34,16 +34,41 @@ def num(v, a, b):
     return v
 
 
+def space36(d, old=None):
+    total = sum(room.get("mediaSize", 0) for room in rooms.values() if room is not old)
+    size = len(d.get("audio25", ["", ""])[1]) + sum(
+        len(a[2]) for a in d.get("images36", {}).values()
+    )
+    need(total + size <= 96000000, "full")
+    return size
+
+
 def check(d, play):
     need(
         type(d) == dict
         and d.get("format") == "SG18"
         and not set(d)
         - set(
-            "format name theme objects styles rules25 channels25 fx25 materials30".split()
+            "format name theme objects styles rules25 channels25 fx25 materials30 images36 audio25".split()
         ),
         "map",
     )
+    images = d.get("images36", {})
+    need(type(images) == dict and len(images) <= 9, "map")
+    length = 0
+    for slot, v in images.items():
+        need(
+            slot in ["sky"] + ["tile36_" + str(j) for j in range(8)]
+            and type(v) == list
+            and len(v) == 3
+            and type(v[2]) == str
+            and v[2].isascii(),
+            "map",
+        )
+        num(v[0], 1, 1280 if slot == "sky" else 256)
+        num(v[1], 1, 720 if slot == "sky" else 256)
+        length += len(v[2])
+    need(length <= 4200000, "size")
     word(d["name"], 26)
     num(d["theme"], 1, 15)
     rows = d["objects"]
@@ -141,6 +166,7 @@ def handle(a, ip):
         if op == "list":
             return dict(
                 rooms=[view(r) for r in rooms.values() if r["api"] == api],
+                media36=True,
                 api=api or 34,
             )
         if op in ("create", "join"):
@@ -173,6 +199,7 @@ def handle(a, ip):
                     name=word(a["name"], 28),
                     mode=mode,
                     data=a["data"],
+                    mediaSize=space36(a["data"]),
                     rev=0,
                     salt=salt,
                     secret=password_hash,
@@ -219,6 +246,7 @@ def handle(a, ip):
                 room=view(r),
                 token=t,
                 rev=r["rev"],
+                media36=True,
                 data=r["data"],
                 uid=r["uid"],
                 stamp=r.get("seq", 0),
@@ -236,7 +264,7 @@ def handle(a, ip):
         for i, (lo, hi) in zip(
             v,
             [(-100000, 100000)] * 2
-            + [(-1, 1), (-47, 15), (-9, 9), (0, 1), (0, 1), (0, 1), (0, 35)],
+            + [(-1, 1), (-47, 15), (-9, 9), (0, 1), (0, 1), (0, 1), (0, 38)],
         ):
             num(i, lo, hi)
         if r["api"] and r["mode"] != "edit" and a.get("stage") != r["stage"]:
@@ -264,9 +292,24 @@ def handle(a, ip):
         out = room32.sync(r, p, a, now) if r["api"] and r["mode"] != "edit" else {}
         if r["mode"] == "edit":
             if a["rev"] != r["rev"]:
-                out["data"] = r["data"]
+                out["data"] = dict(r["data"])
+                if a.get("media36") and a["rev"] == r["rev"] - 1:
+                    out["reuse36"] = r.get("reuse36", [])
+                    for field in out["reuse36"]:
+                        out["data"].pop(field, None)
             elif "data" in a:
+                fields = a.get("reuse36", [])
+                need(
+                    type(fields) == list
+                    and len(fields) <= 2
+                    and type(a["data"]) == dict
+                )
+                for k in fields:
+                    need(k in ("audio25", "images36") and k in r["data"])
+                    a["data"][k] = r["data"][k]
                 check(a["data"], False)
+                r["mediaSize"] = space36(a["data"], r)
+                r["reuse36"] = fields
                 r["data"] = a["data"]
                 r["rev"] += 1
                 out["ok"] = True
@@ -301,12 +344,12 @@ def app(env, start):
     status = "200 OK"
     try:
         if env["PATH_INFO"] == "/health":
-            result = {"service": "shadowgate-34"}
+            result = {"service": "shadowgate-36"}
         else:
             need(env["PATH_INFO"] == "/v1" and env["REQUEST_METHOD"] == "POST")
             need(env.get("CONTENT_TYPE") == "application/json")
             n = int(env.get("CONTENT_LENGTH") or 0)
-            need(0 < n <= 524288, "size")
+            need(0 < n <= 22000000, "size")
             ip = env.get("REMOTE_ADDR", "")
             if os.getenv("TRUST_PROXY") == "1":
                 ip = env.get("HTTP_X_FORWARDED_FOR", ip).split(",")[-1].strip()

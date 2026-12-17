@@ -39,7 +39,7 @@ DAMAGE = [
     8,
     14,
     17,
-    19,
+    19,6,4,6,
 ]
 
 
@@ -149,7 +149,7 @@ def validate(data):
             check(0 <= row[4] < 2000 and row[5] in (0, 1))
         if k == "a":
             check(
-                0 <= row[2] < 36
+                0 <= row[2] < 39
                 and abs(row[5]) == 1
                 and abs(row[6]) <= 1
                 and row[7] in (0, 1)
@@ -165,7 +165,7 @@ def validate(data):
                 and 0 <= row[6] <= 3
             )
         elif k == "g":
-            check(0 <= row[2] < 36 and 0 <= row[5] <= 2000 and row[6] >= 0)
+            check(0 <= row[2] < 39 and 0 <= row[5] <= 2000 and row[6] >= 0)
         elif k == "i":
             check(row[4] >= 0 and row[5] in (0, 1))
         elif k == "n":

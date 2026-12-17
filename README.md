@@ -1,12 +1,12 @@
-# Shadowgate Online 3.4
+# Shadowgate Online 3.6
 
-Usługa obsługuje wspólną listę pokoi, przesyłanie map, pozycje i wyniki wyścigu oraz równoczesną edycję. Zawiera wyłącznie kod serwera i definicje typów. Aby grać przez internet, właściciel wdraża tę paczkę raz. Pozostali gracze potrzebują tylko gry 3.4 i tego samego adresu HTTPS.
+Usługa obsługuje wspólną listę pokoi, przesyłanie map, pozycje i wyniki wyścigu oraz równoczesną edycję. Zawiera wyłącznie kod serwera i definicje typów. Aby grać przez internet, właściciel wdraża tę paczkę raz. Pozostali gracze potrzebują tylko gry 3.6 i tego samego adresu HTTPS.
 
 ## Aktualizacja istniejącej usługi
 
-Rozpakuj ZIP i umieść wszystkie dziewięć plików w katalogu głównym tego samego repozytorium na gałęzi main. Zastąp poprzednie wersje i zatwierdź zmiany. Sprawdź, czy obok server.py znajduje się room32.py. Zaczekaj na Live dla nowego commitu. W /health powinno pojawić się shadowgate-34. Adres gry pozostaje bez zmian. Starsze klienty mają osobną listę pokoi. Aktualizacja zamyka trwające sesje.
+Rozpakuj ZIP i umieść wszystkie dziewięć plików w katalogu głównym tego samego repozytorium na gałęzi main. Zastąp poprzednie wersje i zatwierdź zmiany. Sprawdź, czy obok server.py znajduje się room32.py. Zaczekaj na Live dla nowego commitu. W /health powinno pojawić się shadowgate-36. Adres gry pozostaje bez zmian. Protokół API 3.4 pozostaje wspólny. Wszyscy gracze powinni zaktualizować klienta do 3.6. Aktualizacja zamyka trwające sesje.
 
-Wersja 3.4 synchronizuje strój i obsługuje dodatkowe aktualizacje ruchu przy dużym opóźnieniu. Nazwa modułu room32.py pozostaje bez zmian. Serwer przekazuje zmiany świata, trafienia i dane o ruchu. Część symulacji nadal wykonują klienci. Pokoje nie zapewniają zabezpieczeń turniejowych ani trwałego zapisu kampanii.
+Wersja 3.6 synchronizuje strój i obsługuje dodatkowe aktualizacje ruchu przy dużym opóźnieniu. Nazwa modułu room32.py pozostaje bez zmian. Serwer przekazuje zmiany świata, trafienia i dane o ruchu. Część symulacji nadal wykonują klienci. Pokoje nie zapewniają zabezpieczeń turniejowych ani trwałego zapisu kampanii.
 
 ## Opcjonalny serwer dla Polski
 
@@ -18,7 +18,7 @@ Sprawdź /health na nowej usłudze. Wklej adres HTTPS bez /health w Graj → Mul
 
 1. Rozpakuj ZIP. Umieść jego zawartość w głównym katalogu nowego repozytorium na GitHub. Pliki Dockerfile, room32.py, server.py, schema.py, types.json i render.yaml muszą leżeć obok siebie. Nie wysyłaj tam gry ani zapisów.
 2. Wejdź na https://dashboard.render.com/ i połącz repozytorium przez New → Blueprint. Potwierdź wybraną usługę i sprawdź plan. Plik render.yaml wskazuje plan free. Jeśli nie jest dostępny na Twoim koncie, przed wyborem innego sprawdź opłaty. Alternatywnie wybierz New → Web Service, to repozytorium i środowisko Docker. Liczba instancji ma wynosić 1. Ścieżka kontroli stanu to /health.
-3. Po wdrożeniu otwórz adres usługi z końcówką /health. Powinien pojawić się JSON z nazwą shadowgate-34. Gdy uśpiona usługa się uruchamia, poczekaj na ten wynik.
+3. Po wdrożeniu otwórz adres usługi z końcówką /health. Powinien pojawić się JSON z nazwą shadowgate-36. Gdy uśpiona usługa się uruchamia, poczekaj na ten wynik.
 4. Skopiuj adres HTTPS bez /health. W grze wybierz Graj → Multiplayer. Wklej adres w górne pole i kliknij Połącz. Ten sam adres podaj pozostałym graczom. Nie wpisuj adresu panelu administracyjnego, adresu repozytorium ani klucza API.
 5. Opcjonalnie wykonaj z komputera z Pythonem 3 polecenie python smoke.py https://ADRES-USLUGI. Test tworzy tymczasowy pokój z losowym hasłem, sprawdza jego widoczność, wejście drugiego klienta i przesłanie edycji, następnie opuszcza pokój. Nie wymaga instalacji gry.
 
@@ -38,4 +38,4 @@ Uruchom Dockerfile w usłudze kontenerowej z publicznym HTTPS. Serwer odczytuje 
 - Maksymalnie 100 pokoi, 8 osób w każdym. Po 35 sekundach bez odświeżenia klient wypada z pokoju przy kolejnym żądaniu. Pokój znika po odejściu ostatniej osoby. Nazwy pokoi i plansz oraz liczba uczestników są widoczne również dla pokoi na hasło. Używaj osobnego hasła do gry. Nie podawaj w nicku danych osobowych.
 - Uczestnicy dostają treść mapy i mogą ją zachować. W edycji wszyscy mają takie same uprawnienia. Kopię zapisuj regularnie. Treści projektów publicznych nie są moderowane. Do pracy z zaufanymi znajomymi wybierz prywatny pokój.
 - Gracze przesyłają stan postaci. Wyścig liczy czas od pierwszej synchronizacji gracza do zgłoszenia ukończenia. Rozgrywka ma charakter towarzyski. Serwer nie symuluje fizyki i nie weryfikuje prawdziwości wyniku.
-- Limity rozmiaru dotyczą JSON przesyłanego przez /v1. Limit wynosi 512 KiB na żądanie. Poziom ma maksymalnie 500 elementów. Gra pomija osadzoną muzykę. Pliki użytkowników nie są uruchamiane jako kod. Ochrona publicznej usługi przed nadużyciami wymaga też limitów po stronie hostingu.
+- Limity rozmiaru dotyczą JSON przesyłanego przez /v1. Limit wynosi 22 000 000 bajtów na żądanie. Poziom ma maksymalnie 500 elementów. Klient wysyła osadzoną muzykę i tekstury z mapą. Wszystkie pokoje mają łącznie 96 MB na zakodowane multimedia. Pliki użytkowników nie są uruchamiane jako kod. Ochrona publicznej usługi przed nadużyciami wymaga też limitów po stronie hostingu.
